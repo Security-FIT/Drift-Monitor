@@ -1,0 +1,28 @@
+# Multi-detector manifest — one TAB-separated row per detector. The agreed set
+# is a 2x2 design (supervisor xstane45, 2026-06-15): XLSR-300M + FF for all;
+# axes = pooling (MHFA, AASIST) x training data (ASVspoof2019 LA, ASVspoof5).
+#
+# Columns:
+#   name           namespace for all outputs (drift_profiles/<name>/, drift_analysis/<name>/)
+#   extractor      --extractor flag (see common.EXTRACTORS)
+#   processor      --processor flag (MHFA | AASIST | Mean | SLS)
+#   classifier     --classifier flag (FF for all four)
+#   checkpoint     checkpoint file name (relative to the project dir on Metacentrum)
+#   train_dataset  dataset the detector was trained on; also the reference source AND the in-domain eval set
+#   known_attacks  attack IDs the detector saw in training (recorded for the known/unknown split)
+#
+# Every detector is evaluated on the SAME 3 sets (set in md_env.sh):
+#   ASVspoof2019 LA eval, ASVspoof5 eval, In-the-Wild.
+# The in-domain role rotates: 2019-trained -> 2019eval is in-domain; ASVspoof5-trained
+# -> ASVspoof5 is in-domain; In-the-Wild is out-of-domain for all.
+#
+# NB: the supervisor's checkpoint filenames carry an internal tag (_ITW / _AS5)
+# that marks the dataset they scored best on, NOT the training set. The two
+# *_ITW_* files are trained on ASVspoof2019; the two *_AS5_* on ASVspoof5.
+# Our `name` column uses clear _2019 / _5 labels by TRAINING data.
+#
+# name	extractor	processor	classifier	checkpoint	train_dataset	known_attacks
+FF_MHFA_2019	XLSR_300M	MHFA	FF	FF_MHFA_ITW_s2026_ep18.pt	ASVspoof2019LADataset_single	A01-A06
+FF_MHFA_5	XLSR_300M	MHFA	FF	FF_MHFA_AS5_s2026_ep18.pt	ASVspoof5Dataset_single	ASVspoof5-train
+FF_AASIST_2019	XLSR_300M	AASIST	FF	FF_AASIST_ITW_s2026_ep20.pt	ASVspoof2019LADataset_single	A01-A06
+FF_AASIST_5	XLSR_300M	AASIST	FF	FF_AASIST_AS5_s2026_ep12.pt	ASVspoof5Dataset_single	ASVspoof5-train
